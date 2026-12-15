@@ -43,24 +43,54 @@ GRID_COLOR = "#46556D"
 
 
 def style_dark_plot(fig, ax):
-    """a dark background."""
+    """Dark background for Matplotlib."""
     fig.patch.set_facecolor(PLOT_BG)
     ax.set_facecolor(AXIS_BG)
     ax.set_axisbelow(True)
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.65, alpha=0.55)
-    ax.tick_params(axis="both", colors=TICK_TEXT)
-    ax.title.set_color(PLOT_TEXT)
-    ax.xaxis.label.set_color(PLOT_TEXT)
-    ax.yaxis.label.set_color(PLOT_TEXT)
+
+    ax.tick_params(axis="both", colors="#FFFFFF")
+    ax.title.set_color("#FFFFFF")
+    ax.xaxis.label.set_color("#FFFFFF")
+    ax.yaxis.label.set_color("#FFFFFF")
+
     for spine in ax.spines.values():
         spine.set_color(GRID_COLOR)
+
     legend = ax.get_legend()
     if legend is not None:
         legend.get_frame().set_facecolor(AXIS_BG)
         legend.get_frame().set_edgecolor(GRID_COLOR)
-        legend.get_title().set_color(PLOT_TEXT)
+        legend.get_title().set_color("#FFFFFF")
+
         for item in legend.get_texts():
-            item.set_color(TICK_TEXT)
+            item.set_color("#FFFFFF")
+
+
+def style_dark_plotly(fig):
+    """Dark background for Plotly."""
+    fig.update_layout(
+        paper_bgcolor=PLOT_BG,
+        plot_bgcolor=AXIS_BG,
+        font=dict(color="#FFFFFF"),
+        title_font=dict(color="#FFFFFF"),
+        legend=dict(
+            font=dict(color="#FFFFFF"),
+            title=dict(font=dict(color="#FFFFFF"))
+        )
+    )
+
+    fig.update_xaxes(
+        tickfont=dict(color="#FFFFFF"),
+        title_font=dict(color="#FFFFFF"),
+        gridcolor=GRID_COLOR
+    )
+
+    fig.update_yaxes(
+        tickfont=dict(color="#FFFFFF"),
+        title_font=dict(color="#FFFFFF"),
+        gridcolor=GRID_COLOR
+    )
 
 
 def unavailable_purposes(selected_names, available_data, selected_data):
@@ -414,7 +444,8 @@ with geo_tab:
                             title=dict(font=dict(color="#FFFFFF"))
                         )
                     )
-        st.plotly_chart(fig, use_container_width=True)
+        style_dark_plotly(fig)
+        st.plotly_chart(fig, use_container_width=True, theme=None)
         st.caption("Zoom, pan, hover over points, or click a legend item to hide a purpose. Dense areas may contain overlapping markers.")
         st.markdown("**Regional distribution by main purpose**")
         counts = pd.crosstab(map_df["Continent"], map_df["Main_P_Map"])
@@ -424,6 +455,7 @@ with geo_tab:
                          color_discrete_map=PURPOSE_COLORS, template="plotly_dark",
                          labels={"value":"Share of mapped dams (%)", "variable":"Main purpose"},
                          height=380)
+            style_dark_plotly(fig)
             fig.update_layout(paper_bgcolor=PLOT_BG, plot_bgcolor=AXIS_BG,
                               yaxis_range=[0,100], legend_title_text="Main purpose",
                               legend=dict(
@@ -431,7 +463,8 @@ with geo_tab:
                                     title=dict(font=dict(color="#FFFFFF"))
                                 )
                             )
-            st.plotly_chart(fig, use_container_width=True)
+            style_dark_plotly(fig)
+            st.plotly_chart(fig, use_container_width=True, theme=None)
             with st.expander("View regional percentages and counts"):
                 table = regional.round(1).copy()
                 table.insert(0, "Mapped count", counts.sum(axis=1))
@@ -477,7 +510,8 @@ with prediction_tab:
         fig = px.bar(metrics, x="Model", y="R²", text_auto=".3f", template="plotly_dark", height=340)
         fig.update_traces(marker_color="#00E5FF")
         fig.update_layout(paper_bgcolor=PLOT_BG, plot_bgcolor=AXIS_BG, xaxis_title=None)
-        st.plotly_chart(fig, use_container_width=True)
+        style_dark_plotly(fig)
+        st.plotly_chart(fig, use_container_width=True, theme=None)
         st.write(f"**What this means:** Adding purpose changes R² by {(second['R²']-base['R²'])*100:+.2f} percentage points; "
                  f"adding continent changes it by another {(final['R²']-second['R²'])*100:+.2f} points. "
                  f"RMSE changes from {base['RMSE']:.3f} to {final['RMSE']:.3f}. "
@@ -504,7 +538,8 @@ with prediction_tab:
         fig.add_vline(x=final["RMSE"], line_dash="dash", line_color="#FFB020")
         fig.update_layout(paper_bgcolor=PLOT_BG, plot_bgcolor=AXIS_BG, showlegend=False,
                           yaxis=dict(autorange="reversed"))
-        st.plotly_chart(fig, use_container_width=True)
+        style_dark_plotly(fig)
+        st.plotly_chart(fig, use_container_width=True, theme=None)
         st.dataframe(error_summary.round(3), use_container_width=True)
         low, high = error_summary.index[0], error_summary.index[-1]
         st.write(f"**What this means:** {low} has the lowest validation RMSE "
